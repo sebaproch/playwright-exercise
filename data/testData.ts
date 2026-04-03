@@ -1,6 +1,6 @@
 export const user = {
   name: 'John Smith',
-  email: 'john.smith@example.com',
+  email: 'johnsmith123@gmail.com',
   subject: 'Feedback',
   message: 'This is a test message'
 };

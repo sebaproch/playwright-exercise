@@ -1,7 +1,7 @@
-import { test, expect } from    '../fixtures/fixtures';
+import { test, expect } from "../fixtures/fixtures";
 
-test('Add two products to cart', async ({ home, products, cart }) => {
-  await home.navigateTo('/');
+test("Add two products to cart", async ({ home, products, cart }) => {
+  await home.navigateTo("/");
   await home.goToProducts();
 
   await products.addFirstTwoProductsToCart();
