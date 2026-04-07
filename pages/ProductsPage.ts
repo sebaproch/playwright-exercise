@@ -1,26 +1,38 @@
 import { BasePage } from "./BasePage";
+import { Locator, Page } from "@playwright/test";
 
 export class ProductsPage extends BasePage {
-  async searchProduct(product: string) {
-    await this.page.fill("#search_product", product);
-    await this.page.click("#submit_search");
+  readonly searchInput: Locator;
+  readonly searchButton: Locator;
+  readonly productItems: Locator;
+  readonly continueButton: Locator;
+
+  constructor(page: Page) {
+    super(page);
+    this.searchInput = page.getByPlaceholder("Search Product");
+    this.searchButton = page.locator("#submit_search"); 
+    this.productItems = page.locator(".product-image-wrapper");
+    this.continueButton = page.getByRole("button", { name: /continue/i });
+  }
+
+  async searchProduct(name: string) {
+    await this.searchInput.fill(name);
+    await this.searchButton.click();
   }
 
   async getProductTitles(): Promise<string[]> {
-    return this.page.locator(".productinfo p").allTextContents();
+    const titles = this.page.locator(".productinfo p");
+    return titles.allTextContents();
   }
 
-  async addFirstTwoProductsToCart() {
-    const products = this.page.locator(".product-image-wrapper");
+  async addProductToCart(index: number) {
+    const product = this.productItems.nth(index);
 
-    for (let i = 0; i < 2; i++) {
-      await products.nth(i).hover();
-      await products
-        .nth(i)
-        .locator('a:has-text("Add to cart")')
-        .first()
-        .click();
-      await this.page.click('button:has-text("Continue Shopping")');
-    }
+    await product.hover();
+    await product.getByText("Add to cart").first().click();
+  }
+
+  async continueShopping() {
+    await this.continueButton.click();
   }
 }

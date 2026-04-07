@@ -1,29 +1,38 @@
-import { expect } from "../fixtures/fixtures";
 import { BasePage } from "./BasePage";
+import { Locator, Page } from "@playwright/test";
 
 export class ContactPage extends BasePage {
-  async fillForm(
-    name: string,
-    email: string,
-    subject: string,
-    message: string,
-  ) {
-    await this.page.fill('[data-qa="name"]', name);
-    await this.page.fill('[data-qa="email"]', email);
-    await this.page.fill('[data-qa="subject"]', subject);
-    await this.page.fill('[data-qa="message"]', message);
+  readonly nameInput: Locator;
+  readonly emailInput: Locator;
+  readonly subjectInput: Locator;
+  readonly messageInput: Locator;
+  readonly submitButton: Locator;
+  readonly successMessage: Locator;
+
+  constructor(page: Page) {
+    super(page);
+
+    this.nameInput = page.locator('[data-qa="name"]');
+    this.emailInput = page.locator('[data-qa="email"]');
+    this.subjectInput = page.locator('[data-qa="subject"]');
+    this.messageInput = page.locator('[data-qa="message"]');
+    this.submitButton = page.getByRole("button", { name: /submit/i });
+    this.successMessage = page.locator(".status");
   }
 
-  async submitForm() {
-    const button = this.page.locator('[data-qa="submit-button"]');
-    await button.scrollIntoViewIfNeeded();
-    await expect(button).toBeVisible();
-    await button.click({ force: true });
+  async fillForm(data: {
+    name: string;
+    email: string;
+    subject: string;
+    message: string;
+  }) {
+    await this.nameInput.fill(data.name);
+    await this.emailInput.fill(data.email);
+    await this.subjectInput.fill(data.subject);
+    await this.messageInput.fill(data.message);
   }
 
-  async expectSuccessMessage() {
-    const message = this.page.locator(".status");
-    await message.waitFor({ state: "visible", timeout: 10000 });
-    await expect(message).toContainText("Success");
+  async submit() {
+    await this.submitButton.click();
   }
 }

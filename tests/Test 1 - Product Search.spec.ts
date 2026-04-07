@@ -1,7 +1,8 @@
 import { test, expect } from "../fixtures/fixtures";
 
-test('Product search for "Dress"', async ({ home, products }) => {
+test('Product search for "Dress"', async ({ home, products, cookies }) => {
   await home.navigateTo("/");
+  await cookies.acceptIfVisible();
   await home.goToProducts();
 
   await products.searchProduct("Dress");
@@ -11,6 +12,6 @@ test('Product search for "Dress"', async ({ home, products }) => {
   expect(titles.length).toBeGreaterThan(0);
 
   for (const title of titles) {
-    expect(title.toLowerCase()).toContain("dress");
+    expect(title).toMatch(/dress/i);
   }
 });

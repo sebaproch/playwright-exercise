@@ -1,7 +1,15 @@
-import { BasePage } from './BasePage';
+import { BasePage } from "./BasePage";
+import { Locator, Page } from "@playwright/test";
 
 export class CartPage extends BasePage {
-  async getNumberOfItemsInCart(): Promise<number> {
-    return await this.page.locator('.cart_info tbody tr').count();
+  readonly cartItems: Locator;
+
+  constructor(page: Page) {
+    super(page);
+    this.cartItems = page.locator(".cart_info tbody tr");
+  }
+
+  async getItemsCount(): Promise<number> {
+    return this.cartItems.count();
   }
 }

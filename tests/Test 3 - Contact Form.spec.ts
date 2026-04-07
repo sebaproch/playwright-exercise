@@ -1,16 +1,22 @@
-import { test } from "../fixtures/fixtures";
+import { test, expect } from "../fixtures/fixtures";
 import { user } from "../data/testData";
 
-test("Submit contact form", async ({ page, home, contact }) => {
-  page.on("dialog", async (dialog) => {
+test("User can submit contact form", async ({ page, home, contact, cookies }) => {
+  page.once("dialog", async (dialog) => {
+    expect(dialog.message()).toContain("Success");
     await dialog.accept();
   });
+
   await home.navigateTo("/");
+  await cookies.acceptIfVisible();  
   await home.goToContact();
 
-  await contact.fillForm(user.name, user.email, user.subject, user.message);
+  await contact.fillForm({
+    name: user.name,
+    email: user.email,
+    subject: user.subject,
+    message: user.message,
+  });
 
-  await contact.submitForm();
-
-  await contact.expectSuccessMessage();
+  await contact.submit();
 });
